@@ -1,4 +1,4 @@
-"""Assaf Blitz: interactive portfolio. AI agents Development with Product Management Mindset: eight systems, the job engine included.
+"""Assaf Blitz: interactive portfolio. Data first, then the build: eight systems, the job engine included.
 
 Same facts as Assaf-Blitz-Portfolio-EN.html; every number there is a measured pilot number. The "Try it" panels are
 illustrations of each product's rules, computed in this page, not calls to the real systems.
@@ -249,8 +249,9 @@ def home():
     st.markdown("""
 <div class="hero">
   <div class="eyebrow">ASSAF BLITZ · PRODUCT MANAGER &amp; AI BUILDER</div>
-  <h1>AI agents Development with Product Management Mindset</h1>
-  <p class="lead">Systems I defined and built with Claude Code. Each product solves one business problem, with a clear process and a documented stack. Tap any product to see how it works, and try its rules yourself.</p>
+  <h1>Data first, then the build</h1>
+  <p class="lead">I base my product decisions on data. First I ask the data to find the pain points and understand which KPIs we need to improve. I plan strategy around those, and only then come with action items and a technical solution that makes the process work better. I build it hands-on with AI.</p>
+  <p class="lead">Below are the systems I defined and built with Claude Code. Tap any product to see how it works, and try its rules yourself.</p>
 </div>""", unsafe_allow_html=True)
     st.link_button('LinkedIn profile', 'https://www.linkedin.com/in/ablitz', icon=':material/open_in_new:')
 
