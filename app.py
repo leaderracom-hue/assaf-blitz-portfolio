@@ -1,4 +1,4 @@
-"""Assaf Blitz: interactive portfolio. Data first, then the build: eight systems, the job engine included.
+"""Assaf Blitz: interactive portfolio. Data first, then the build: thirteen systems, the job engine included.
 
 Same facts as Assaf-Blitz-Portfolio-EN.html; every number there is a measured pilot number. The "Try it" panels are
 illustrations of each product's rules, computed in this page, not calls to the real systems.
@@ -83,7 +83,7 @@ PRODUCTS = [
                ('A self-built alternative to Clay', 'I built the sourcing, enrichment and scoring layer myself, on data sources, enrichment providers and n8n. It does what Clay usually does at this stage: search by ICP, enrichment across several providers ordered by cost, verification, and a score with an explanation.')],
         stack=['Next.js', 'Supabase', 'REST API', 'MCP', 'Explorium', 'Claude Haiku', 'MillionVerifier', 'Twilio Lookup', 'n8n', 'HeyReach'],
         status=('Live', 'ok'),
-        proof='In the live test: 25 records, of which 8 Hot, 16 Warm and 1 Cold, with a mobile number found for 24. Estimated cost: $0.16 to $0.24 per record. I have since moved enrichment to Smartlead SmartProspect and LeadMagic.',
+        proof='In the live test: 25 records, of which 8 Hot, 16 Warm and 1 Cold, with a mobile number found for 24. Estimated cost: $0.16 to $0.24 per record. I have since moved enrichment to Smartlead SmartProspect.',
     ),
     dict(
         id='scorers', nav='Scorers', title='The Scorers: fit scoring by industry',
@@ -183,6 +183,24 @@ PRODUCTS = [
         proof='About 5.2× lower cost on a sample 4-turn conversation. This measures one conversation, not an average across all traffic.',
     ),
     dict(
+        id='gtm', nav='Buy intent engine', title='GTM engine: finding leads by buy intent',
+        result='A ranked list of companies that have the lead problem right now and can be reached, so outreach goes to them first.',
+        problem='A fit score says who could buy, not who needs it now. A rep checks each company by hand (are they running ads, do they capture leads, is anyone home) before writing a word, and most of the list turns out quiet.',
+        solution='An agent checks public signals for each company and scores buy intent from 0 to 100. Spending on leads qualifies (70 points): active Meta ads, an ad pixel on the site, a quote form or booking page, and funnel depth. Activity confirms reachability (30 points): fresh content and social presence.',
+        steps=[('Fit-scored list or any company list', 'The engine starts from a list that already passed the fit score, or from any list of companies.'),
+               ('Meta Ad Library check', 'Is the company running ads right now? Active ads mean it is paying for leads today.'),
+               ('Website: pixel, form, booking', 'An ad pixel, a quote form or a booking page show that the site is built to capture leads.'),
+               ('Activity and reachability', 'Fresh content and social presence confirm that someone is there to answer.'),
+               ('Score with a one-line verdict', 'A 0 to 100 score, and one line that names the signal it found.'),
+               ('Hot and Warm to outreach', 'Hot and Warm companies go to outreach first. Cold ones stay at the bottom of the list.')],
+        rules=[('Soft gate', 'a company with no spending signal drops to the bottom and is never deleted. "No ads found" can be a page-name mismatch, so a hard gate would lose real buyers to a data gap.'),
+               ('Bands', 'Hot from 70, Warm from 45 to 69, Cold below 45. Activity alone can never make a company Hot.'),
+               ('Integrations', 'the lead-finder agent enriches email first, writes deduplicated prospects to the CRM, and proposes the first touch. Nothing is sent and no paid run starts without my approval.')],
+        stack=['Claude Code agent', 'Meta Ad Library', 'Web fetch', 'SmartProspect', 'MillionVerifier', 'HubSpot', 'Airtable', 'HeyReach', 'Smartlead', 'n8n'],
+        status=('Live', 'ok'),
+        proof='',
+    ),
+    dict(
         id='jobs', nav='Job engine', title='Job engine: finding and judging the right roles',
         result='One keyword searches the Israeli job boards and over 200 company career pages. Every role is read in full, matched to the profile and ranked, so the day starts with a short list instead of a hundred tabs.',
         problem='Job boards repeat the same roles, and the real requirements sit in the text, not the title. A keyword search lets engineering roles in disguise through, and checking many sites by hand takes hours every day.',
@@ -200,15 +218,101 @@ PRODUCTS = [
         status=('Live', 'ok'),
         proof='In the first test on 138 saved roles, reading the full post instead of the title moved 26 of them by 25 points or more, and surfaced what a title cannot show: a required language, a required degree, a domain I have not worked in. A daily cap on searches and a running count of tokens and scraping spend keep the cost visible.',
     ),
+    dict(
+        id='discovery', nav='Discovery engine', title='Discovery engine: the problem before the call',
+        result='A site visitor describes a problem in their own words, and the lead reaches me with the pain attached, not just a name and an email.',
+        problem='A "book a call" form collects contact details and nothing about the problem. The first call is spent finding out what hurts, and most visitors never book it.',
+        solution='One call to action on every page opens a three-step page: details, discovery, build together. The visitor describes the problem, the lead is saved with it, and a nurture sequence starts in English or Hebrew.',
+        steps=[('Popup on any page', 'Every public page has the same single button: Start to build.'),
+               ('Name and email', 'The visitor leaves a name and an email first. It takes a minute.'),
+               ('Problem in free text', 'The visitor describes the problem in their own words, with no menu to pick from.'),
+               ('Lead saved with the pain', 'The lead is stored together with the description, so the first conversation starts from the problem.'),
+               ('Nurture sequence, EN or HE', 'The lead enters a short email sequence in English or Hebrew.'),
+               ('Call offered after capture', 'A call is offered only once the lead is captured.')],
+        rules=[('One call to action', 'the public site has a single button, Start to build. A call is offered only after the lead is captured.'),
+               ('Built, waiting for deploy', 'a custom workflow prompt written for each submission, with every new agent plan saved as a reusable map.'),
+               ('In staging', 'a KPI-first discovery brain: 3 to 5 interview questions, then a report by topic with a PDF export.')],
+        stack=['Next.js', 'Vercel', 'Supabase', 'Smartlead', 'Claude', 'Claude Code skill'],
+        status=('Live; next version in staging', 'part'),
+        proof='Live since 4 December 2026. Too early for lead numbers.',
+    ),
+    dict(
+        id='assessment', nav='Business assessment', title='Business assessment engine',
+        result='A business owner describes the business and gets a short assessment: where time and money leak, which KPI to move first, and a ranked list of automation opportunities.',
+        problem='AI audits tend to invent numbers. An owner cannot tell a fact from a guess, so the plan is not trusted and nothing gets built.',
+        solution='Three model calls: clarify what is missing, build the core assessment, then the visuals. The core covers business context, evidence, baseline, primary KPI and an opportunity portfolio. Finance figures are computed in code, not by the model.',
+        steps=[('Business described', 'The owner describes the business and what hurts.'),
+               ('Clarifying questions', 'The first model call asks only for what is missing.'),
+               ('Context, evidence, baseline', 'The core call writes the business context, the evidence it relies on and the starting point.'),
+               ('Primary KPI and opportunities', 'One KPI to move first, and a ranked portfolio of automation opportunities.'),
+               ('Finance computed in code', 'The finance figures are calculated by code from the labelled inputs, not written by the model.'),
+               ('Report in Hebrew or English', 'The report is returned in the language of the owner.')],
+        rules=[('Where every number comes from', 'each number is labelled fact, customer estimate, derived, hypothesis or proposed target, and code checks the label before the report is returned.'),
+               ('Two engines, one switch', 'runs on OpenAI with strict structured outputs or on Claude, with a scoring rubric to compare the two on the same input.')],
+        stack=['TypeScript', 'OpenAI Responses API', 'Structured Outputs', 'Claude', 'Next.js', 'Unit tests'],
+        status=('Built, in testing', 'part'),
+        proof='Built as a library with its own tests. Not yet connected to the public site.',
+    ),
+    dict(
+        id='site', nav='Site and AI visibility', title='Bilingual site and AI visibility baseline',
+        result='A site built to be found by people and by AI assistants, and a measured starting point for how often an assistant names the brand.',
+        problem='Buyers now ask an AI assistant before they search. A new brand does not know if it is named at all, so content work has no baseline to improve on.',
+        solution='I rebuilt the site around an agent library, in English and Hebrew, and then measured: 94 buyer questions sent to a model, counting the answers that name the brand.',
+        steps=[('Structure: lines, agents, industries', 'Six solution lines, an agent page for every agent, and pages by audience and industry.'),
+               ('Pages in English and Hebrew', 'The same structure exists in Hebrew, written right to left.'),
+               ('94 buyer questions', 'Questions a buyer would ask an AI assistant, in English and in Hebrew.'),
+               ('Count answers naming the brand', 'Each answer is checked: is the brand named or not.'),
+               ('Baseline', 'The count becomes the starting point that later work is compared to.'),
+               ('Content plan by gap', 'Content is planned for the questions where the brand is missing.')],
+        rules=[('Baseline, 3 December 2026', 'named in 1 of the 90 non-brand questions, and in none of the 48 Hebrew ones. That is the number the content work has to move.'),
+               ('The site', '46 agent pages in 6 solution lines, 14 audience pages, 115 articles and 79 Hebrew pages. Public pages carry no login and no pricing: the site exists to bring organic leads.')],
+        stack=['Next.js', 'Vercel', 'OpenAI API', 'Hebrew RTL', 'Sitemap'],
+        status=('Live', 'ok'),
+        proof='',
+    ),
+    dict(
+        id='setter', nav='AI setter', title='AI setter on HubSpot',
+        result='Outreach, replies and meetings run through one CRM, and every send waits for a person to approve it.',
+        problem='Leads sit in one tool, sequences in another, bookings in a third. Nobody can say what stage a lead is in, and an automatic send can reach the wrong person.',
+        solution='HubSpot is the single source of truth. Four n8n flows move a lead through it: enroll approved contacts, turn replies into tasks, sync Cal.com meetings, and ask for attendance confirmation 24 hours before.',
+        steps=[('Lead found by a signal', 'The lead-finder agent writes the company and the contact to HubSpot, with the signal that was found.'),
+               ('A person approves in HubSpot', 'Nothing moves until a person sets the contact to approved.'),
+               ('Enrolled in a sequence', 'An approved contact is enrolled in the matching sequence, or becomes a call task.'),
+               ('Reply becomes a note and a task', 'Every reply is logged as a note. Its intent decides the task that is created.'),
+               ('Cal.com meeting synced', 'Booked, rescheduled, cancelled, held and no-show all update the meeting in HubSpot.'),
+               ('Confirm 24 hours before', 'The lead is asked to confirm 24 hours before the meeting.')],
+        rules=[('Send gate', 'a contact is approached only after a person sets its stage to approved. The lead-finder agent can never set that stage.'),
+               ('Replies', 'fixed intent rules in English and Hebrew. "Call me" creates a high-priority call task, an unsubscribe stops the contact, and the flow never writes back to the lead.'),
+               ('Stale-safe', 'before the attendance email, the flow checks again that the meeting still exists at the same time. A no-show creates a call task.')],
+        stack=['HubSpot', 'n8n', 'Cal.com API', 'Smartlead', 'Webhooks', 'Claude Code agent'],
+        status=('Flows tested; campaigns not started', 'part'),
+        proof='Each flow passed an end-to-end test on test records. The campaigns are drafted and have not been started.',
+    ),
 ]
 BY_ID = {p['id']: p for p in PRODUCTS}
+KPIS = {'icp': 'share of a list a rep can act on (Hot or Warm, with a verified contact), and cost per record.',
+        'scorers': 'sales time spent on leads that cannot buy.',
+        'cycle': 'reply rate, and the share of planned touches that are sent.',
+        'daniel': 'time to first response, and inbound leads that reach a booked meeting.',
+        'meeting': 'show-up rate of booked meetings.',
+        'crm': 'duplicate records and failed syncs in the client\'s CRM.',
+        'proxy': 'LLM cost per conversation turn.',
+        'gtm': 'share of outreach that goes to companies with a live need.',
+        'jobs': 'hours a day spent reading job posts, and the share of the short list that is worth applying to.',
+        'discovery': 'share of site leads that arrive with the problem already written down.',
+        'assessment': 'share of the numbers in a report that can be traced to a source.',
+        'site': 'share of buyer questions where an AI assistant names the brand.',
+        'setter': 'booked meetings that are attended, with no message sent without approval.'}
+assert set(KPIS) == set(BY_ID)
 PAINS = [('Hard to find the right leads', 'icp', 'ICP engine: a self-built alternative to Clay'),
          ('Leads wait and go cold', 'daniel', 'Daniel: instant intake'),
          ('Follow-up stops after one attempt', 'cycle', 'An outreach sequence that stops on reply'),
          ('No clear way to tell a good lead', 'scorers', 'Enrichment, score and explanation'),
          ('Meetings that don\'t happen', 'meeting', 'The meeting lifecycle'),
          ('Handoffs without context', 'crm', 'History, CRM and handoff to a person'),
-         ('Too many job posts, too few that fit', 'jobs', 'Job engine: every role read in full, ranked')]
+         ('Outreach to companies that don\'t need it now', 'gtm', 'GTM engine: leads ranked by buy intent'),
+         ('Too many job posts, too few that fit', 'jobs', 'Job engine: every role read in full, ranked'),
+         ('No clear place to start with AI', 'assessment', 'Business assessment with traceable numbers')]
 
 
 # ---------- navigation (also kept in the URL, so a product can be linked directly) ----------
@@ -245,6 +349,25 @@ def badge(status):
 
 # ---------- home ----------
 
+EXTRA = [
+    ('Agent library: 46 agents in six solution lines',
+     'The public catalog on leaderra.ai. Every agent has its own page with its steps, its KPIs and a status label. On the site: 21 running in our stack, 11 partly built, 14 in development. No client results are published.',
+     [('GTM engineering and data (6)', 'lead scoring and enrichment, website intelligence, outbound infrastructure, reply classification.'),
+      ('AI agent development (9)', 'chat qualification, appointment setter, booking agent, pre-call research, multi-agent orchestrator.'),
+      ('Conversion and retention (8)', 'speed-to-lead, multi-channel follow-up, meeting show-up, post-booking questionnaire, ad conversion feedback.'),
+      ('RevOps (10)', 'lead routing and SLA, live incoming leads board, HubSpot lifecycle stages, client CRM connector.'),
+      ('Content automation (7)', 'lead magnet post flow, content demand map.'),
+      ('Business AI transformation (6)', 'automation audit, document intake, knowledge assistant, human approval gate. In development or partly built.')]),
+    ('How it is built: automations and skills',
+     'The products sit on three reusable layers: n8n workflows that run the processes, Claude Code skills that hold the know-how of each step, and agents that chain the skills together.',
+     [('Automations', 'about 150 active n8n workflows (148 measured in September 2026, 152 in November), most of them triggered by webhooks.'),
+      ('Reliability', '99.1% of 4,196 executions succeeded over 15 days in September 2026.'),
+      ('Pipeline skills (30)', 'one skill per step: prospecting, enrichment, contact normalizing, scoring by industry (finance, insurance, real estate, agencies), buy-intent signals, email writing, sequence generation, reply classification, objection handling, meeting closing, and export to Smartlead and HeyReach.'),
+      ('Product skills', 'a discovery brain that starts from the KPI, and a workflow prompt engine that turns a described problem into a build prompt.'),
+      ('Agents', 'a lead-finder agent that proves fit from public signals, enriches email first, removes duplicates and proposes the first touch.'),
+      ('Rules I keep', 'staging before production, a fail-closed send gate in test environments, no paid run without approval, and a person approves every send.')]),
+]
+
 def home():
     st.markdown("""
 <div class="hero">
@@ -257,12 +380,12 @@ def home():
 
     st.markdown("""
 <div class="stats">
-  <div class="stat"><div class="v">290</div><div class="l">n8n workflows built</div></div>
+  <div class="stat"><div class="v">148</div><div class="l">active n8n workflows</div></div>
   <div class="stat"><div class="v">99.1%</div><div class="l">execution success</div></div>
   <div class="stat"><div class="v">4,271</div><div class="l">inbound agent runs</div></div>
   <div class="stat"><div class="v">38,000</div><div class="l">CRM records</div></div>
 </div>
-<p class="scope">The systems are production scale; the volume through them is pilot scale: about 25 live leads and 22 meetings. Numbers are marked as a small sample, not as a business result.</p>
+<p class="scope">The systems are production scale; the volume through them is pilot scale: about 25 live leads and 22 meetings, measured July to September 2026. Numbers are marked as a small sample, not as a business result.</p>
 """, unsafe_allow_html=True)
 
     st.subheader('Start from the pain')
@@ -276,7 +399,7 @@ def home():
                         f'<div class="card-text" style="min-height:0;margin-top:4px">{esc(BY_ID[pid]["result"])}</div>', unsafe_allow_html=True)
             c2.button('Open this product', key=f'pain_open_{pid}', type='primary', on_click=go, args=(pid,), width='stretch')
 
-    st.subheader('The eight products')
+    st.subheader(f'The {len(PRODUCTS)} products')
     for row in range(0, len(PRODUCTS), 3):
         cols = st.columns(3)
         for col, (n, p) in zip(cols, list(enumerate(PRODUCTS))[row:row + 3]):
@@ -284,6 +407,12 @@ def home():
                 st.markdown(f'<div class="rank">{n + 1} of {len(PRODUCTS)}</div><div class="card-title">{esc(p["title"])}</div>'
                             f'<div class="card-text">{esc(p["result"])}</div>{badge(p["status"])}', unsafe_allow_html=True)
                 st.button('Explore →', key=f'open_{p["id"]}', on_click=go, args=(p['id'],), width='stretch')
+
+    for title, note, rows in EXTRA:
+        st.subheader(title)
+        st.caption(note)
+        with st.container(border=True):
+            st.markdown(''.join(f'<p class="rule"><b>{esc(a)}:</b> {esc(b)}</p>' for a, b in rows), unsafe_allow_html=True)
 
     st.markdown('<div class="footer">Assaf Blitz · Tel Aviv · All products were designed and built with Claude Code.</div>', unsafe_allow_html=True)
 
@@ -527,9 +656,15 @@ def product(pid):
 
     rank = f'{i + 1} of {len(PRODUCTS)}'
     st.markdown(f'<div class="rank">{rank}</div><h1 style="font-size:clamp(26px,4vw,38px);font-weight:800;margin:4px 0 6px">{esc(p["title"])}</h1>'
-                f'<p class="lead">{esc(p["result"])}</p>{badge(p["status"])}', unsafe_allow_html=True)
+                f'<p class="lead">{esc(p["result"])}</p>{badge(p["status"])}'
+                f'<p class="rule"><b>Target KPI:</b> {esc(KPIS[pid])}</p>', unsafe_allow_html=True)
 
-    tab_how, tab_try, tab_why, tab_stack = st.tabs(['How it works', 'Try it', 'Problem & solution', 'Stack & proof'])
+    # shortcut: the five newest products have no "Try it" panel yet, so the tab is left out for them
+    names = ['How it works', 'Try it', 'Problem & solution', 'Stack & proof']
+    if pid not in TRY:
+        names.remove('Try it')
+    tabs = dict(zip(names, st.tabs(names)))
+    tab_how, tab_why, tab_stack = tabs['How it works'], tabs['Problem & solution'], tabs['Stack & proof']
 
     with tab_how:
         st.caption('Tap a step to see what happens there.')
@@ -542,8 +677,9 @@ def product(pid):
         for name, text in p['rules']:
             st.markdown(f'<p class="rule"><b>{esc(name)}:</b> {esc(text)}</p>', unsafe_allow_html=True)
 
-    with tab_try:
-        TRY[pid]()
+    if pid in TRY:
+        with tabs['Try it']:
+            TRY[pid]()
 
     with tab_why:
         c1, c2 = st.columns(2)
